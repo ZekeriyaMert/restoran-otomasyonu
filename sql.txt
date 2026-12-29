@@ -1,0 +1,66 @@
+USE master;
+GO
+
+IF EXISTS (SELECT name FROM sys.databases WHERE name = N'RestoranOtomasyonu')
+BEGIN
+    ALTER DATABASE RestoranOtomasyonu SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE RestoranOtomasyonu;
+END
+GO
+
+CREATE DATABASE RestoranOtomasyonu;
+GO
+
+USE RestoranOtomasyonu;
+GO
+
+-- 1. Masalar
+CREATE TABLE Masalar (
+    MasaNo INT PRIMARY KEY,
+    Durum NVARCHAR(20) DEFAULT 'Boş'
+);
+
+-- 2. Ürün Türleri
+CREATE TABLE UrunTurleri (
+    TurID INT IDENTITY(1,1) PRIMARY KEY,
+    TurAd NVARCHAR(50)
+);
+
+-- 3. Menüler
+CREATE TABLE Menuler (
+    UrunID INT IDENTITY(1,1) PRIMARY KEY,
+    UrunAd NVARCHAR(100),
+    Fiyat DECIMAL(18,2),
+    TurID INT,
+    FOREIGN KEY (TurID) REFERENCES UrunTurleri(TurID)
+);
+
+-- 4. Siparişler
+CREATE TABLE Siparisler (
+    SiparisID INT IDENTITY(1,1) PRIMARY KEY,
+    MasaNo INT NOT NULL,
+    UrunAd NVARCHAR(100),
+    Adet INT,
+    ToplamFiyat DECIMAL(18,2),
+    CONSTRAINT FK_Siparis_Masa FOREIGN KEY (MasaNo) REFERENCES Masalar(MasaNo) ON DELETE CASCADE
+);
+
+-- 5. KULLANICILAR TABLOSU (Giriş için eklendi)
+CREATE TABLE Kullanicilar (
+    KullaniciID INT IDENTITY(1,1) PRIMARY KEY,
+    KullaniciAdi NVARCHAR(50) NOT NULL UNIQUE,
+    Sifre NVARCHAR(50) NOT NULL,
+    AdSoyad NVARCHAR(100),
+    Yetki NVARCHAR(20) DEFAULT 'Garson' -- 'Admin' veya 'Garson' olabilir
+);
+GO
+
+-- Başlangıç Verileri
+INSERT INTO Masalar (MasaNo, Durum) VALUES (1, 'Boş'), (2, 'Boş'), (3, 'Boş'), (4, 'Boş'), (5, 'Boş'), (6, 'Boş');
+INSERT INTO UrunTurleri (TurAd) VALUES ('Ana Yemek'), ('Çorba'), ('Soğuk İçecek'), ('Tatlı');
+
+-- Varsayılan Admin Kullanıcısı
+INSERT INTO Kullanicilar (KullaniciAdi, Sifre, AdSoyad, Yetki) 
+VALUES ('Zekeriya Mert', '3737', 'Sistem Yöneticisi', 'Admin');
+
+GO
